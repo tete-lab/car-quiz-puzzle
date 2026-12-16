@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>차량 낱말 퀴즈 퍼즐 컨셉</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root{
+    --bg:#e9edf4; --surface:#ffffff; --surface-2:#f2f5fa; --ink:#16233c; --ink-2:#4a5a75;
+    --line:#d7dee9; --navy:#14264a; --navy-2:#1d3a6e; --amber:#ffb020; --amber-ink:#7a5200;
+    --teal:#0e7c6b; --teal-bg:#e2f3ef; --red:#c73e3e; --red-bg:#fbe9e9;
+    --cell:#ffffff; --cell-line:#9aa7ba; --cell-block:#aeb8c6; --cell-hl:#fff0cf; --cell-done:#eaf2ff;
+    --shadow:0 24px 60px rgba(20,38,74,.18), 0 4px 14px rgba(20,38,74,.10);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1220; --surface:#151e30; --surface-2:#1b2740; --ink:#eef2f9; --ink-2:#a9b7cf;
+      --line:#2a3852; --navy:#0e1a33; --navy-2:#274a8c; --amber:#ffb020; --amber-ink:#ffd27a;
+      --teal:#3ec9ae; --teal-bg:#12332d; --red:#ff8a8a; --red-bg:#3a1d22;
+      --cell:#f4f6fa; --cell-line:#7d8aa0; --cell-block:#5b6a82; --cell-hl:#ffe6ae; --cell-done:#dbe7ff;
+      --shadow:0 24px 60px rgba(0,0,0,.5), 0 4px 14px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:2.25rem}
+  button:focus-visible, a:focus-visible, summary:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  .wrap{max-width:1060px; margin:0 auto; padding:28px 18px 72px}
+
+  /* ---------- intro ---------- */
+  .intro{max-width:720px; margin:6px auto 26px; text-align:center}
+  .eyebrow{display:inline-block; font-size:.82rem; font-weight:700; letter-spacing:.04em; color:var(--navy-2);
+    background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:5px 14px}
+  @media (prefers-color-scheme: dark){ .eyebrow{color:var(--amber-ink)} }
+  .intro h1{font-size:clamp(1.7rem,5.4vw,2.6rem); line-height:1.22; margin:16px 0 10px; letter-spacing:-.02em}
+  .intro h1 .hl{color:var(--navy-2); box-shadow:inset 0 -.42em 0 rgba(255,176,32,.55)}
+  @media (prefers-color-scheme: dark){ .intro h1 .hl{color:#fff} }
+  .intro p{margin:0 auto; color:var(--ink-2); max-width:560px; font-size:1.02rem}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:18px}
+  .chips span{background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:.88rem; font-weight:600}
+
+  /* ---------- phone ---------- */
+  .phone{
+    position:relative; max-width:430px; margin:0 auto; background:var(--surface);
+    border:1px solid var(--line); border-radius:38px; box-shadow:var(--shadow);
+    padding:14px 14px 18px; overflow:hidden;
+  }
+  .phone::before{content:""; display:block; width:110px; height:5px; border-radius:99px; background:var(--line); margin:2px auto 14px}
+  .view{display:none}
+  .view.on{display:block; animation:fade .28s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+  .appbar{display:flex; align-items:center; justify-content:space-between; padding:2px 6px 12px}
+  .appbar .title{font-size:1.28rem; font-weight:800; letter-spacing:-.02em}
+  .appbar .sub{font-size:.85rem; color:var(--ink-2)}
+  .icon-btn{width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--surface-2);
+    display:grid; place-items:center; color:var(--ink)}
+  .icon-btn svg{width:20px; height:20px}
+
+  /* feed */
+  .quiz-banner{
+    display:block; width:100%; text-align:left; border:0; border-radius:24px; padding:20px;
+    background:linear-gradient(140deg,var(--navy) 0%,var(--navy-2) 78%); color:#fff; position:relative; overflow:hidden;
+  }
+  .quiz-banner::after{content:""; position:absolute; right:-46px; top:-46px; width:150px; height:150px; border-radius:50%;
+    background:rgba(255,176,32,.22)}
+  .quiz-banner .tag{display:inline-block; background:var(--amber); color:#3d2a00; font-weight:800; font-size:.78rem;
+    border-radius:999px; padding:3px 11px; position:relative; z-index:1}
+  .quiz-banner h2{margin:12px 0 6px; font-size:1.42rem; letter-spacing:-.02em; position:relative; z-index:1}
+  .quiz-banner p{margin:0; color:#c9d6ee; font-size:.95rem; position:relative; z-index:1}
+  .banner-row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:16px; position:relative; z-index:1}
+  .banner-cta{display:inline-flex; align-items:center; gap:7px; background:#fff; color:var(--navy);
+    font-weight:800; border-radius:999px; padding:10px 18px; font-size:.96rem}
+  .banner-cta svg{width:17px; height:17px}
+  .mini-grid{display:grid; grid-template-columns:repeat(4,26px); gap:3px; flex:none}
+  .mini-grid i{width:26px; height:26px; border-radius:5px; background:#fff; color:var(--navy);
+    display:grid; place-items:center; font-style:normal; font-weight:800; font-size:.86rem}
+  .mini-grid i.b{background:rgba(255,255,255,.28)}
+  .quiz-banner.done .tag{background:var(--teal); color:#fff}
+  .feed-note{font-size:.8rem; color:var(--ink-2); margin:16px 6px 8px; font-weight:700; letter-spacing:.03em}
+  .feed-item{display:flex; gap:13px; align-items:center; background:var(--surface-2); border:1px solid var(--line);
+    border-radius:18px; padding:15px 16px; margin-bottom:10px}
+  .feed-item .dot{width:42px; height:42px; flex:none; border-radius:13px; display:grid; place-items:center;
+    background:var(--surface); border:1px solid var(--line); color:var(--navy-2)}
+  @media (prefers-color-scheme: dark){ .feed-item .dot{color:var(--amber-ink)} }
+  .feed-item .dot svg{width:21px; height:21px}
+  .feed-item h3{margin:0; font-size:.99rem}
+  .feed-item p{margin:1px 0 0; font-size:.87rem; color:var(--ink-2)}
+  .bottom-nav{display:flex; justify-content:space-around; border-top:1px solid var(--line); margin:14px -14px -18px; padding:12px 8px 16px}
+  .bottom-nav span{font-size:.82rem; color:var(--ink-2); font-weight:600; padding:4px 10px}
+  .bottom-nav span.on{color:var(--ink); font-weight:800}
+
+  /* quiz */
+  .quiz-head{display:flex; align-items:center; gap:10px; padding:0 2px 4px}
+  .quiz-head h2{margin:0; font-size:1.18rem; letter-spacing:-.02em; flex:1}
+  .week-chip{font-size:.78rem; font-weight:800; background:var(--teal-bg); color:var(--teal); border-radius:999px; padding:4px 11px; white-space:nowrap}
+  .progress-row{display:flex; align-items:center; gap:12px; margin:12px 2px 4px}
+  .progress-track{flex:1; height:9px; border-radius:99px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden}
+  .progress-fill{height:100%; width:0; background:linear-gradient(90deg,var(--amber),#ff8a3d); border-radius:99px; transition:width .45s ease}
+  .progress-num{font-weight:800; font-size:.92rem; white-space:nowrap}
+  .quiz-guide{margin:8px 2px 14px; color:var(--ink-2); font-size:.92rem}
+  .quiz-guide b{color:var(--ink)}
+
+  .grid{display:grid; grid-template-columns:repeat(8,1fr); gap:3px; padding:6px; background:var(--surface-2);
+    border:1px solid var(--line); border-radius:16px}
+  .cell{position:relative; aspect-ratio:1; border:1.5px solid var(--cell-line); border-radius:6px;
+    background:var(--cell); color:#16233c; display:grid; place-items:center; padding:0;
+    font-size:clamp(1.05rem,5.6vw,1.5rem); font-weight:800; line-height:1; min-height:0}
+  .cell.block{background:var(--cell-block); border-color:var(--cell-block)}
+  .cell .num{position:absolute; top:2px; left:4px; font-size:.62rem; font-weight:700; color:#5b6a82}
+  .cell.hl{background:var(--cell-hl)}
+  .cell.filled{background:var(--cell-done)}
+  .cell.filled.hl{background:var(--cell-hl)}
+  .cell .ch{display:inline-block}
+  .cell .ch.pop{animation:pop .38s ease}
+  @keyframes pop{0%{transform:scale(.4); opacity:0} 60%{transform:scale(1.25)} 100%{transform:scale(1); opacity:1}}
+  .cell:active{transform:scale(.96)}
+
+  .clue-list{margin-top:16px}
+  .clue-list h3{margin:0 2px 9px; font-size:.95rem}
+  .clue-chips{display:flex; flex-wrap:wrap; gap:7px}
+  .clue-chip{border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:999px; padding:7px 13px; font-size:.88rem; font-weight:700; display:inline-flex; align-items:center; gap:6px}
+  .clue-chip .st{width:17px; height:17px; border-radius:50%; border:1.5px solid var(--line); display:grid; place-items:center; font-size:.66rem; color:#fff}
+  .clue-chip.done{border-color:var(--teal); color:var(--teal)}
+  .clue-chip.done .st{background:var(--teal); border-color:var(--teal)}
+  .submit-btn{width:100%; margin-top:18px; border:0; border-radius:16px; padding:16px;
+    background:var(--navy); color:#fff; font-size:1.05rem; font-weight:800}
+  .submit-btn:disabled{background:var(--surface-2); color:var(--ink-2); cursor:not-allowed; border:1px solid var(--line)}
+  .submit-hint{text-align:center; font-size:.85rem; color:var(--ink-2); margin:9px 0 2px}
+
+  /* overlays / sheets */
+  .backdrop{position:fixed; inset:0; background:rgba(10,18,36,.55); z-index:40; display:none;
+    align-items:flex-end; justify-content:center}
+  .backdrop.on{display:flex}
+  .backdrop.center{align-items:center; padding:20px}
+  .sheet{background:var(--surface); color:var(--ink); width:100%; max-width:470px; border-radius:26px 26px 0 0;
+    padding:14px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    animation:up .3s ease; max-height:88dvh; overflow:auto}
+  @keyframes up{from{transform:translateY(46px); opacity:.4} to{transform:none; opacity:1}}
+  .sheet::before{content:""; display:block; width:44px; height:5px; border-radius:99px; background:var(--line); margin:0 auto 16px}
+  .modal{background:var(--surface); color:var(--ink); width:100%; max-width:380px; border-radius:24px; padding:24px;
+    animation:zoom .26s ease; text-align:center}
+  @keyframes zoom{from{transform:scale(.92); opacity:.4} to{transform:scale(1); opacity:1}}
+  .modal h3{margin:0 0 8px; font-size:1.22rem; letter-spacing:-.02em}
+  .modal p{margin:0 0 18px; color:var(--ink-2); font-size:.95rem}
+  .dir-btns{display:grid; gap:10px}
+  .dir-btn{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+    border:2px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:16px;
+    padding:15px 18px; font-size:1.06rem; font-weight:800}
+  .dir-btn small{font-weight:600; color:var(--ink-2); font-size:.84rem}
+  .dir-btn:active{border-color:var(--amber); background:var(--cell-hl); color:#16233c}
+  .ghost-btn{width:100%; margin-top:10px; border:0; background:transparent; color:var(--ink-2); font-weight:700; padding:10px}
+  .modal-btns{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .btn{border-radius:15px; padding:15px 12px; font-weight:800; font-size:1rem; border:2px solid var(--line);
+    background:var(--surface-2); color:var(--ink)}
+  .btn.primary{background:var(--navy); border-color:var(--navy); color:#fff}
+
+  .sheet .clue-tag{display:inline-block; background:var(--navy); color:#fff; font-weight:800; font-size:.82rem;
+    border-radius:999px; padding:4px 12px}
+  .sheet .clue-text{font-size:1.14rem; font-weight:700; line-height:1.5; margin:13px 0 4px; letter-spacing:-.01em}
+  .sheet .clue-len{color:var(--ink-2); font-size:.88rem; margin:0 0 16px}
+  .choices{display:grid; gap:10px}
+  .choice{display:flex; align-items:center; gap:13px; width:100%; text-align:left;
+    border:2px solid var(--line); background:var(--surface); color:var(--ink); border-radius:16px; padding:14px 17px}
+  .choice .no{width:29px; height:29px; flex:none; border-radius:50%; background:var(--surface-2);
+    border:1px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:.88rem}
+  .choice .word{font-size:1.14rem; font-weight:800; letter-spacing:.14em}
+  .choice .cur{margin-left:auto; font-size:.78rem; font-weight:800; color:var(--teal)}
+  .choice:active{border-color:var(--amber); background:var(--cell-hl); color:#16233c}
+  .choice.picked{border-color:var(--teal); background:var(--teal-bg)}
+
+  .grading{text-align:center; padding:14px 0 6px}
+  .spinner{width:64px; height:64px; margin:0 auto 18px; border-radius:50%;
+    border:7px solid var(--surface-2); border-top-color:var(--amber); animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .grading h3{margin:0 0 6px; font-size:1.24rem}
+  .grading p{margin:0; color:var(--ink-2)}
+
+  /* result */
+  .result-hero{text-align:center; padding:10px 4px 4px}
+  .score-ring{width:128px; height:128px; margin:6px auto 14px; border-radius:50%;
+    background:conic-gradient(var(--amber) calc(var(--p,0)*1%), var(--surface-2) 0);
+    display:grid; place-items:center}
+  .score-ring .inner{width:104px; height:104px; border-radius:50%; background:var(--surface);
+    display:flex; flex-direction:column; align-items:center; justify-content:center}
+  .score-ring .big{font-size:1.9rem; font-weight:900; line-height:1.05; letter-spacing:-.02em}
+  .score-ring .small{font-size:.8rem; color:var(--ink-2); font-weight:700}
+  .result-hero h2{margin:0 0 6px; font-size:1.4rem; letter-spacing:-.02em}
+  .result-hero p{margin:0; color:var(--ink-2); font-size:.95rem}
+  .result-list{margin:18px 0 4px; display:grid; gap:8px}
+  .result-item{display:flex; align-items:center; gap:11px; border:1px solid var(--line);
+    background:var(--surface-2); border-radius:14px; padding:11px 14px; font-size:.94rem}
+  .result-item .mark{width:26px; height:26px; flex:none; border-radius:50%; display:grid; place-items:center;
+    font-weight:900; font-size:.85rem; color:#fff; background:var(--teal)}
+  .result-item.wrong .mark{background:var(--red)}
+  .result-item .where{font-weight:800; white-space:nowrap}
+  .result-item .ans{color:var(--ink-2)}
+  .result-item .ans b{color:var(--ink)}
+  .notify-card{margin-top:18px; border:2px solid var(--amber); background:var(--cell-hl); color:#16233c;
+    border-radius:20px; padding:18px}
+  .notify-card h3{margin:0 0 5px; font-size:1.06rem; letter-spacing:-.01em}
+  .notify-card p{margin:0; font-size:.9rem; color:#5a4a22}
+  .notify-row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:14px}
+  .notify-state{font-weight:900; font-size:1rem}
+  .switch{width:64px; height:38px; flex:none; border-radius:999px; border:0; background:#b9c2d1; position:relative; transition:background .25s}
+  .switch::after{content:""; position:absolute; top:4px; left:4px; width:30px; height:30px; border-radius:50%;
+    background:#fff; box-shadow:0 2px 7px rgba(0,0,0,.25); transition:left .25s}
+  .switch[aria-checked="true"]{background:var(--teal)}
+  .switch[aria-checked="true"]::after{left:30px}
+  .result-btns{display:grid; gap:10px; margin-top:18px}
+
+  /* ---------- design section ---------- */
+  .design{margin-top:64px}
+  .design > h2{font-size:clamp(1.45rem,4.4vw,2rem); letter-spacing:-.02em; margin:0 0 8px}
+  .design > p{color:var(--ink-2); margin:0 0 26px; max-width:680px}
+  .flow{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:26px}
+  .flow-step{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:17px 15px; position:relative}
+  .flow-step .n{width:27px; height:27px; border-radius:50%; background:var(--navy); color:#fff;
+    display:grid; place-items:center; font-weight:900; font-size:.86rem; margin-bottom:10px}
+  .flow-step h3{margin:0 0 5px; font-size:.98rem}
+  .flow-step p{margin:0; font-size:.87rem; color:var(--ink-2)}
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px}
+  .card h3{margin:0 0 6px; font-size:1.12rem; letter-spacing:-.01em}
+  .card > p{margin:0 0 14px; color:var(--ink-2); font-size:.94rem}
+  .card ul{margin:0; padding-left:1.15em; display:grid; gap:8px; font-size:.94rem}
+  .card li::marker{color:var(--amber)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; white-space:nowrap}
+  .state-row{display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:4px 0 14px}
+  .state{font-weight:800; font-size:.87rem; border-radius:999px; padding:6px 13px; background:var(--surface-2); border:1px solid var(--line)}
+  .state.done{background:var(--teal-bg); color:var(--teal); border-color:var(--teal)}
+  .state-arrow{color:var(--ink-2); font-weight:900}
+  table{width:100%; border-collapse:collapse; font-size:.9rem}
+  th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{font-size:.8rem; letter-spacing:.03em; color:var(--ink-2)}
+  tr:last-child td{border-bottom:0}
+  .wide{grid-column:1/-1}
+  details.card summary{cursor:pointer; font-weight:800; font-size:1.02rem; min-height:2rem; display:flex; align-items:center}
+  details.card[open] summary{margin-bottom:12px}
+  .spoiler{color:var(--red); font-weight:700; font-size:.86rem}
+  .foot-note{margin-top:22px; color:var(--ink-2); font-size:.9rem; text-align:center}
+
+  @media (max-width:820px){
+    .flow{grid-template-columns:1fr 1fr}
+    .flow-step:last-child{grid-column:1/-1}
+    .cards{grid-template-columns:1fr}
+  }
+  @media (max-width:480px){
+    .wrap{padding:20px 12px 60px}
+    .phone{border-radius:30px; padding:12px 12px 16px}
+    .bottom-nav{margin:14px -12px -16px}
+    .flow{grid-template-columns:1fr}
+    .flow-step:last-child{grid-column:auto}
+    table{font-size:.85rem}
+    th,td{padding:8px 6px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="intro">
+    <span class="eyebrow">체류 콘텐츠 · 컨셉 프로토타입</span>
+    <h1>피드에서 눌러, <span class="hl">퍼즐로 머무는</span><br />차량 낱말 퀴즈</h1>
+    <p>매주 한 번 바뀌는 가로세로 낱말 퍼즐입니다. 아래 피드 카드부터 눌러서 제출·채점·알림 설정까지 그대로 플레이해 보세요.</p>
+    <div class="chips">
+      <span>매주 1회 교체</span><span>가로·세로 10문제</span><span>보기 3개 중 선택</span><span>모바일 최적화 · 웹 확장 가능</span>
+    </div>
+  </header>
+
+  <!-- ================= phone ================= -->
+  <section class="phone" aria-label="차량 낱말 퀴즈 프로토타입">
+
+    <!-- feed view -->
+    <div class="view on" id="view-feed">
+      <div class="appbar">
+        <div>
+          <div class="title">피드</div>
+          <div class="sub">오늘의 차량 소식</div>
+        </div>
+        <button class="icon-btn" type="button" aria-label="알림">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
+      </div>
+
+      <button class="quiz-banner" id="quizBanner" type="button">
+        <span class="tag" id="bannerTag">이번 주 퀴즈 도착</span>
+        <h2 id="bannerTitle">차량 낱말 퀴즈 퍼즐</h2>
+        <p id="bannerDesc">주유·보험·중고차·주차·정비 단어로 채우는 가로세로 퍼즐, 10문제예요.</p>
+        <span class="banner-row">
+          <span class="banner-cta"><span id="bannerCta">퍼즐 풀기</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+          <span class="mini-grid" aria-hidden="true">
+            <i>차</i><i>량</i><i class="b"></i><i>퀴</i>
+            <i class="b"></i><i>낱</i><i>말</i><i class="b"></i>
+            <i>퍼</i><i class="b"></i><i>즐</i><i>!</i>
+          </span>
+        </span>
+      </button>
+
+      <p class="feed-note">피드 예시</p>
+      <div class="feed-item">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+        <div><h3>내차 시세</h3><p>격주로 바뀌는 AI 산정 시세를 확인해 보세요.</p></div>
+      </div>
+      <div class="feed-item">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg></span>
+        <div><h3>보험 만기 안내</h3><p>만기 구간에 맞춰 혜택과 갱신 시점을 알려드려요.</p></div>
+      </div>
+      <div class="feed-item">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg></span>
+        <div><h3>찜한 매물 가격 변동</h3><p>찜해 둔 중고차·리스렌트 가격 변화를 모아 보여드려요.</p></div>
+      </div>
+
+      <nav class="bottom-nav" aria-hidden="true">
+        <span>홈</span><span class="on">피드</span><span>찜</span><span>마이</span>
+      </nav>
+    </div>
+
+    <!-- quiz view -->
+    <div class="view" id="view-quiz">
+      <div class="quiz-head">
+        <button class="icon-btn" id="backToFeed" type="button" aria-label="피드로 돌아가기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        </button>
+        <h2>이번 주 차량 낱말 퀴즈</h2>
+        <span class="week-chip">매주 교체</span>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress-track" role="progressbar" aria-label="풀이 진행률" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-num" id="progressNum">0 / 10문제</span>
+      </div>
+      <p class="quiz-guide">퍼즐 칸을 누르면 <b>가로·세로 선택</b>이 뜨고, 문제를 골라 <b>보기 3개</b> 중 하나를 누르면 칸이 채워져요.</p>
+
+      <div class="grid" id="grid" role="group" aria-label="가로세로 낱말 퍼즐 격자"></div>
+
+      <div class="clue-list">
+        <h3>문제 목록</h3>
+        <div class="clue-chips" id="clueChips"></div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" type="button" disabled>제출하기</button>
+      <p class="submit-hint" id="submitHint">10문제를 모두 풀면 제출할 수 있어요.</p>
+    </div>
+
+    <!-- result view -->
+    <div class="view" id="view-result">
+      <div class="result-hero">
+        <div class="score-ring" id="scoreRing" style="--p:0">
+          <div class="inner">
+            <span class="big" id="scoreBig">0개</span>
+            <span class="small">10문제 중 정답</span>
+          </div>
+        </div>
+        <h2 id="resultTitle">채점 결과예요</h2>
+        <p id="resultDesc"></p>
+      </div>
+
+      <div class="result-list" id="resultList"></div>
+
+      <div class="notify-card">
+        <h3>새로운 퀴즈가 올라오면 알려드릴까요?</h3>
+        <p id="notifyDesc">매주 새 퍼즐이 등록되면 피드와 알림으로 알려드려요. 이미 푼 퀴즈는 다시 보이지 않아요.</p>
+        <div class="notify-row">
+          <span class="notify-state" id="notifyState">퀴즈 알림 OFF</span>
+          <button class="switch" id="notifySwitch" type="button" role="switch" aria-checked="false" aria-label="퀴즈 알림 켜기 끄기"></button>
+        </div>
+      </div>
+
+      <div class="result-btns">
+        <button class="btn primary" id="resultToFeed" type="button">피드로 돌아가기</button>
+        <button class="btn" id="demoReset" type="button">컨셉 데모 다시 풀기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= overlays ================= -->
+  <div class="backdrop center" id="dirBackdrop" role="dialog" aria-modal="true" aria-labelledby="dirTitle">
+    <div class="modal">
+      <h3 id="dirTitle">몇 번 문제를 풀까요?</h3>
+      <p>가로와 세로 중 하나를 골라 주세요.</p>
+      <div class="dir-btns" id="dirBtns"></div>
+      <button class="ghost-btn" type="button" data-close="dirBackdrop">닫기</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="clueBackdrop" role="dialog" aria-modal="true" aria-labelledby="clueText">
+    <div class="sheet">
+      <span class="clue-tag" id="clueTag">1번 가로</span>
+      <p class="clue-text" id="clueText"></p>
+      <p class="clue-len" id="clueLen"></p>
+      <div class="choices" id="choices"></div>
+      <button class="ghost-btn" type="button" data-close="clueBackdrop">닫기</button>
+    </div>
+  </div>
+
+  <div class="backdrop center" id="submitBackdrop" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+    <div class="modal">
+      <h3 id="submitTitle">제출하시겠어요?</h3>
+      <p>10문제를 모두 풀었어요. 제출하면 바로 채점해 드려요.</p>
+      <div class="modal-btns">
+        <button class="btn" id="submitLater" type="button">아직이에요</button>
+        <button class="btn primary" id="submitNow" type="button">다했어요</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop center" id="gradingBackdrop" role="dialog" aria-modal="true" aria-label="채점 중">
+    <div class="modal">
+      <div class="grading">
+        <div class="spinner" aria-hidden="true"></div>
+        <h3>채점 중이에요</h3>
+        <p>가로·세로 답을 하나씩 확인하고 있어요…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= design ================= -->
+  <section class="design">
+    <h2>운영 설계</h2>
+    <p>퀴즈와 퍼즐은 관리자 DB에 매주 등록해 교체하고, 한 번 푼 퀴즈는 같은 사용자에게 다시 노출하지 않는 구조입니다. 피드의 웹 링크로 열고, 같은 화면을 추후 웹 서비스로도 쓸 수 있습니다.</p>
+
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><h3>관리자 등록</h3><p>격자 배치, 가로·세로 문제, 보기 3개와 정답을 관리자 화면에서 등록하고 미리보기로 검수합니다.</p></div>
+      <div class="flow-step"><span class="n">2</span><h3>주간 예약 발행</h3><p>매주 정해진 요일·시각에 새 <code>quiz_id</code>가 자동 발행되고 이전 퀴즈는 종료됩니다.</p></div>
+      <div class="flow-step"><span class="n">3</span><h3>피드 노출</h3><p>피드 카드·배너에서 웹 링크(딥링크)로 퀴즈 화면을 엽니다. 완료한 사용자에게는 완료 상태로만 보입니다.</p></div>
+      <div class="flow-step"><span class="n">4</span><h3>풀이·제출</h3><p>진행 중 답안은 저장해 이어 풀 수 있고, 제출 시 서버에서 채점해 정답 수와 풀이 시간을 기록합니다.</p></div>
+      <div class="flow-step"><span class="n">5</span><h3>알림 전환</h3><p>완료 화면에서 퀴즈 알림 ON/OFF를 받아, 다음 퀴즈 발행 때 ON 사용자에게만 알립니다.</p></div>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <h3>관리자 DB 구성</h3>
+        <p>퍼즐 한 회차를 데이터로 등록하면 화면은 그대로 렌더링됩니다. 새 퀴즈를 올려도 앱 배포가 필요 없습니다.</p>
+        <table>
+          <thead><tr><th>테이블</th><th>담는 내용</th></tr></thead>
+          <tbody>
+            <tr><td><code>quiz_week</code></td><td>회차, 제목, 격자 크기, 발행·종료 시각, 상태(예약/발행/종료)</td></tr>
+            <tr><td><code>puzzle_word</code></td><td>번호, 가로/세로, 시작 칸 좌표, 정답 단어, 문제 문장</td></tr>
+            <tr><td><code>puzzle_choice</code></td><td>문제별 보기 3개와 정답 여부, 노출 순서</td></tr>
+            <tr><td><code>user_attempt</code></td><td>사용자, 회차, 선택한 보기, 정답 수, 시작·제출 시각, 알림 동의</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <h3>한 번 푼 퀴즈는 다시 보이지 않게</h3>
+        <p>같은 퀴즈를 반복해서 보면 피로도가 오르므로, 완료 이력을 기준으로 노출을 막습니다.</p>
+        <div class="state-row">
+          <span class="state">미참여</span><span class="state-arrow">→</span>
+          <span class="state">진행 중</span><span class="state-arrow">→</span>
+          <span class="state done">완료</span><span class="state-arrow">→</span>
+          <span class="state">다음 주 새 퀴즈</span>
+        </div>
+        <ul>
+          <li><code>user_id + quiz_id</code> 조합을 유일 키로 두고, 제출 완료 시 완료 상태로 고정합니다.</li>
+          <li>완료한 사용자의 피드 카드는 “완료 · 다음 퀴즈 예고”로 바뀌고, 링크로 다시 들어와도 결과 화면만 보여줍니다.</li>
+          <li>진행 중일 때만 이어 풀기를 허용하고, 회차가 바뀌면 이전 퀴즈는 종료 처리합니다.</li>
+          <li>문제·보기 단위 이력도 남겨, 다음 회차에 같은 단어가 반복되지 않게 관리자 화면에서 경고합니다.</li>
+        </ul>
+      </article>
+
+      <article class="card wide">
+        <h3>체류 지표</h3>
+        <p>“오래 머무는가”와 “다음 주에도 오는가”를 나눠 봅니다. 숫자는 발행 후 실측으로 채우는 자리입니다.</p>
+        <table>
+          <thead><tr><th>지표</th><th>정의</th><th>보는 이유</th></tr></thead>
+          <tbody>
+            <tr><td><b>피드 진입률</b></td><td>퀴즈 카드 노출 대비 클릭 비율</td><td>배너 문구·위치가 체류로 이어지는지 확인</td></tr>
+            <tr><td><b>완료율</b></td><td>퀴즈 진입 대비 제출 완료 비율</td><td>난이도와 문제 수(10문제)가 적정한지 판단</td></tr>
+            <tr><td><b>평균 체류시간</b></td><td>진입부터 제출까지 걸린 시간의 중앙값</td><td>퍼즐이 실제로 머무르게 하는지 측정</td></tr>
+            <tr><td><b>문제별 정답률</b></td><td>가로·세로 문제별 정답 선택 비율</td><td>너무 쉽거나 어려운 문제를 다음 회차에서 조정</td></tr>
+            <tr><td><b>알림 ON 전환율</b></td><td>완료자 중 퀴즈 알림을 켠 비율</td><td>다음 주 재방문을 만들 수 있는 모수 확보</td></tr>
+            <tr><td><b>다음 주 재참여율</b></td><td>이번 주 완료자가 다음 회차에도 참여한 비율</td><td>주간 교체가 습관으로 이어지는지 확인</td></tr>
+          </tbody>
+        </table>
+      </article>
+
+      <article class="card">
+        <h3>웹 링크와 확장</h3>
+        <ul>
+          <li>피드 카드·푸시·마이페이지에서 같은 웹 링크로 진입하고, 앱 웹뷰와 모바일 웹이 화면을 공유합니다.</li>
+          <li>추후 웹 서비스로 열 때는 격자 옆에 문제 목록을 나란히 두는 넓은 레이아웃으로 확장합니다.</li>
+          <li>관리자 화면에서 발행 전 미리보기, 예약 발행, 오류 시 긴급 교체·종료를 지원합니다.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>화면 규칙</h3>
+        <ul>
+          <li>칸을 누르면 “N번 가로 / N번 세로” 선택이 뜨고, 고르면 하단 시트에 문제와 보기 3개가 나옵니다.</li>
+          <li>보기를 누르면 퍼즐 칸에 글자가 적용되고, 교차하는 가로·세로 칸에도 함께 반영됩니다.</li>
+          <li>모두 풀면 “제출하시겠어요?” 팝업(아직이에요 / 다했어요), 제출 후 채점 중 화면을 거쳐 정답 수를 보여줍니다.</li>
+          <li>완료 화면에서 “새로운 퀴즈가 올라오면 알려드릴까요?” 퀴즈 알림 ON/OFF를 받습니다.</li>
+        </ul>
+      </article>
+
+      <details class="card wide">
+        <summary>관리자 등록 예시 — 이번 주 퍼즐 데이터 <span class="spoiler">(정답 포함, 풀기 전에는 열지 마세요)</span></summary>
+        <table>
+          <thead><tr><th>번호</th><th>문제</th><th>보기</th><th>정답</th></tr></thead>
+          <tbody id="adminTable"></tbody>
+        </table>
+      </details>
+    </div>
+
+    <p class="foot-note">이 화면은 흐름 검증용 컨셉 프로토타입이라 실제 관리자 DB와 알림 발송은 연결되어 있지 않습니다.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 이번 주 퍼즐 데이터 — 실제 서비스에서는 관리자 DB(quiz_week / puzzle_word / puzzle_choice)에서 내려받는다 */
+  var ROWS = 8, COLS = 8;
+  var WORDS = [
+    { id:"w1",  num:1, dir:"down",   row:0, col:3, answer:"중고차",
+      clue:"새 차가 아닌, 이미 누군가 타던 차를 사고팔 때 부르는 말이에요.",
+      choices:["렌터카","중고차","전기차"] },
+    { id:"w2a", num:2, dir:"across", row:2, col:2, answer:"주차장",
+      clue:"차를 세워 두는 공간이에요. 아파트 지하에도 있어요.",
+      choices:["세차장","충전소","주차장"] },
+    { id:"w2d", num:2, dir:"down",   row:2, col:2, answer:"주유소",
+      clue:"휘발유와 경유를 넣으러 들르는 곳이에요.",
+      choices:["주유소","정비소","충전소"] },
+    { id:"w3",  num:3, dir:"down",   row:3, col:5, answer:"리스료",
+      clue:"리스로 차를 이용할 때 매달 내는 돈이에요.",
+      choices:["보험료","할부금","리스료"] },
+    { id:"w4",  num:4, dir:"across", row:4, col:0, answer:"정비소",
+      clue:"엔진오일 교환이나 차량 점검을 맡기는 곳이에요.",
+      choices:["주유소","정비소","세차장"] },
+    { id:"w5",  num:5, dir:"down",   row:4, col:1, answer:"비상등",
+      clue:"급할 때 양쪽 방향지시등을 동시에 깜빡이게 하는 버튼이에요.",
+      choices:["신호등","전조등","비상등"] },
+    { id:"w6",  num:6, dir:"across", row:4, col:5, answer:"스쿨존",
+      clue:"초등학교 주변 어린이 보호구역을 줄여 부르는 말이에요.",
+      choices:["스쿨존","교차로","주차장"] },
+    { id:"w7a", num:7, dir:"across", row:5, col:3, answer:"보험료",
+      clue:"자동차보험에 가입하고 내는 돈이에요.",
+      choices:["과태료","보험료","리스료"] },
+    { id:"w7d", num:7, dir:"down",   row:5, col:3, answer:"보증서",
+      clue:"차량의 품질을 일정 기간 보장한다는 증서예요.",
+      choices:["계약서","등록증","보증서"] },
+    { id:"w8",  num:8, dir:"across", row:6, col:1, answer:"등록증",
+      clue:"차량 번호와 소유자 정보가 적힌 자동차 등록 서류예요.",
+      choices:["등록증","보증서","면허증"] }
+  ];
+
+  function dirLabel(w){ return w.num + "번 " + (w.dir === "across" ? "가로" : "세로"); }
+  function wordCells(w){
+    var cells = [];
+    for (var i = 0; i < w.answer.length; i++){
+      cells.push({ r: w.row + (w.dir === "down" ? i : 0), c: w.col + (w.dir === "across" ? i : 0) });
+    }
+    return cells;
+  }
+
+  var answers = {};        /* wordId -> 선택한 보기 */
+  var answerOrder = [];    /* 마지막에 적용한 답이 교차 칸 위에 오도록 순서 유지 */
+  var completed = false;
+  var promptedSubmit = false;
+  var startedAt = null;
+  var elapsedSec = 0;
+  var notifyOn = false;
+  var currentWord = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var gridEl = $("grid"), chipsEl = $("clueChips");
+
+  /* ---------- grid build ---------- */
+  var cellMap = {};   /* "r,c" -> {el, chEl, words:[...]} */
+  var startNums = {}; /* "r,c" -> 번호 */
+  WORDS.forEach(function(w){ startNums[w.row + "," + w.col] = w.num; });
+
+  for (var r = 0; r < ROWS; r++){
+    for (var c = 0; c < COLS; c++){
+      (function(r, c){
+        var key = r + "," + c;
+        var wordsHere = WORDS.filter(function(w){
+          return wordCells(w).some(function(cell){ return cell.r === r && cell.c === c; });
+        });
+        if (!wordsHere.length){
+          var block = document.createElement("div");
+          block.className = "cell block";
+          block.setAttribute("aria-hidden", "true");
+          gridEl.appendChild(block);
+          return;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cell";
+        btn.setAttribute("aria-label", (r + 1) + "행 " + (c + 1) + "열 칸, " +
+          wordsHere.map(dirLabel).join(", ") + " 문제");
+        if (startNums[key]){
+          var num = document.createElement("span");
+          num.className = "num";
+          num.textContent = startNums[key];
+          btn.appendChild(num);
+        }
+        var ch = document.createElement("span");
+        ch.className = "ch";
+        btn.appendChild(ch);
+        btn.addEventListener("click", function(){ onCellClick(wordsHere); });
+        gridEl.appendChild(btn);
+        cellMap[key] = { el: btn, chEl: ch, words: wordsHere };
+      })(r, c);
+    }
+  }
+
+  /* ---------- clue chips ---------- */
+  var chipMap = {};
+  WORDS.forEach(function(w){
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "clue-chip";
+    chip.innerHTML = '<span class="st" aria-hidden="true"></span>' + dirLabel(w);
+    chip.setAttribute("aria-label", dirLabel(w) + " 문제 풀기");
+    chip.addEventListener("click", function(){ openClue(w); });
+    chipsEl.appendChild(chip);
+    chipMap[w.id] = chip;
+  });
+
+  /* ---------- admin example table ---------- */
+  var adminBody = $("adminTable");
+  WORDS.forEach(function(w){
+    var tr = document.createElement("tr");
+    [dirLabel(w), w.clue, w.choices.join(" / "), w.answer].forEach(function(text){
+      var td = document.createElement("td");
+      td.textContent = text;
+      tr.appendChild(td);
+    });
+    adminBody.appendChild(tr);
+  });
+
+  /* ---------- views ---------- */
+  function showView(name){
+    ["feed", "quiz", "result"].forEach(function(v){
+      $("view-" + v).classList.toggle("on", v === name);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("quizBanner").addEventListener("click", function(){
+    if (completed){ showView("result"); return; }
+    if (!startedAt) startedAt = Date.now();
+    showView("quiz");
+  });
+  $("backToFeed").addEventListener("click", function(){ showView("feed"); });
+  $("resultToFeed").addEventListener("click", function(){ showView("feed"); });
+
+  /* ---------- overlays ---------- */
+  function openOverlay(id){ $(id).classList.add("on"); }
+  function closeOverlay(id){
+    $(id).classList.remove("on");
+    clearHighlight();
+  }
+  document.querySelectorAll("[data-close]").forEach(function(btn){
+    btn.addEventListener("click", function(){ closeOverlay(btn.getAttribute("data-close")); });
+  });
+  ["dirBackdrop", "clueBackdrop", "submitBackdrop"].forEach(function(id){
+    $(id).addEventListener("click", function(e){
+      if (e.target === $(id)) closeOverlay(id);
+    });
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    ["dirBackdrop", "clueBackdrop", "submitBackdrop"].forEach(closeOverlay);
+  });
+
+  function clearHighlight(){
+    Object.keys(cellMap).forEach(function(k){ cellMap[k].el.classList.remove("hl"); });
+  }
+  function highlight(w){
+    clearHighlight();
+    wordCells(w).forEach(function(cell){
+      var info = cellMap[cell.r + "," + cell.c];
+      if (info) info.el.classList.add("hl");
+    });
+  }
+
+  /* ---------- cell click: 가로/세로 선택 팝업 ---------- */
+  function onCellClick(wordsHere){
+    if (completed) return;
+    var box = $("dirBtns");
+    box.innerHTML = "";
+    wordsHere.forEach(function(w){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dir-btn";
+      var left = document.createElement("span");
+      left.textContent = dirLabel(w);
+      var right = document.createElement("small");
+      right.textContent = answers[w.id] ? "선택함 · " + answers[w.id] : w.answer.length + "글자";
+      btn.appendChild(left);
+      btn.appendChild(right);
+      btn.addEventListener("click", function(){
+        $("dirBackdrop").classList.remove("on");
+        openClue(w);
+      });
+      box.appendChild(btn);
+    });
+    if (wordsHere.length === 1) highlight(wordsHere[0]);
+    openOverlay("dirBackdrop");
+  }
+
+  /* ---------- clue bottom sheet ---------- */
+  function openClue(w){
+    if (completed) return;
+    currentWord = w;
+    highlight(w);
+    $("clueTag").textContent = dirLabel(w);
+    $("clueText").textContent = w.clue;
+    $("clueLen").textContent = w.answer.length + "글자 단어예요. 보기 중 하나를 고르면 퍼즐 칸에 적용돼요.";
+    var box = $("choices");
+    box.innerHTML = "";
+    w.choices.forEach(function(choice, idx){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice" + (answers[w.id] === choice ? " picked" : "");
+      var no = document.createElement("span");
+      no.className = "no";
+      no.textContent = idx + 1;
+      var word = document.createElement("span");
+      word.className = "word";
+      word.textContent = choice;
+      btn.appendChild(no);
+      btn.appendChild(word);
+      if (answers[w.id] === choice){
+        var cur = document.createElement("span");
+        cur.className = "cur";
+        cur.textContent = "선택 중";
+        btn.appendChild(cur);
+      }
+      btn.addEventListener("click", function(){ applyChoice(w, choice); });
+      box.appendChild(btn);
+    });
+    openOverlay("clueBackdrop");
+  }
+
+  /* ---------- apply choice to grid ---------- */
+  function applyChoice(w, choice){
+    answers[w.id] = choice;
+    answerOrder = answerOrder.filter(function(id){ return id !== w.id; });
+    answerOrder.push(w.id);
+    $("clueBackdrop").classList.remove("on");
+    renderGrid(w);
+    updateProgress();
+
+    var answered = Object.keys(answers).length;
+    if (answered === WORDS.length && !promptedSubmit){
+      promptedSubmit = true;
+      setTimeout(function(){ openOverlay("submitBackdrop"); }, 450);
+    }
+  }
+
+  function renderGrid(justWord){
+    /* 모든 칸 초기화 후 답안 순서대로 다시 채움 — 교차 칸은 마지막 선택이 위에 온다 */
+    Object.keys(cellMap).forEach(function(k){
+      cellMap[k].chEl.textContent = "";
+      cellMap[k].el.classList.remove("filled");
+    });
+    answerOrder.forEach(function(id){
+      var w = WORDS.filter(function(x){ return x.id === id; })[0];
+      var choice = answers[id];
+      wordCells(w).forEach(function(cell, i){
+        var info = cellMap[cell.r + "," + cell.c];
+        if (!info) return;
+        info.chEl.textContent = choice.charAt(i);
+        info.el.classList.add("filled");
+        if (justWord && w.id === justWord.id){
+          info.chEl.classList.remove("pop");
+          void info.chEl.offsetWidth;
+          info.chEl.classList.add("pop");
+        }
+      });
+    });
+    if (justWord) highlight(justWord);
+    WORDS.forEach(function(w){
+      var chip = chipMap[w.id];
+      var done = !!answers[w.id];
+      chip.classList.toggle("done", done);
+      chip.querySelector(".st").textContent = done ? "✓" : "";
+    });
+  }
+
+  function updateProgress(){
+    var answered = Object.keys(answers).length;
+    $("progressFill").style.width = (answered / WORDS.length * 100) + "%";
+    $("progressNum").textContent = answered + " / " + WORDS.length + "문제";
+    $("progressBar").setAttribute("aria-valuenow", answered);
+    var all = answered === WORDS.length;
+    $("submitBtn").disabled = !all;
+    $("submitHint").textContent = all
+      ? "다 풀었어요. 제출하면 바로 채점해 드려요."
+      : (WORDS.length - answered) + "문제 남았어요. 칸을 눌러 이어서 풀어 보세요.";
+  }
+
+  /* ---------- submit / grading ---------- */
+  $("submitLater").addEventListener("click", function(){ closeOverlay("submitBackdrop"); });
+  $("submitNow").addEventListener("click", function(){
+    $("submitBackdrop").classList.remove("on");
+    grade();
+  });
+  $("submitBtn").addEventListener("click", function(){ openOverlay("submitBackdrop"); });
+
+  function grade(){
+    openOverlay("gradingBackdrop");
+    if (startedAt) elapsedSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+    setTimeout(function(){
+      $("gradingBackdrop").classList.remove("on");
+      completed = true;
+      showResult();
+    }, 1700);
+  }
+
+  function fmtTime(sec){
+    if (sec < 60) return sec + "초";
+    return Math.floor(sec / 60) + "분 " + (sec % 60) + "초";
+  }
+
+  function showResult(){
+    var correct = WORDS.filter(function(w){ return answers[w.id] === w.answer; }).length;
+    $("scoreBig").textContent = correct + "개";
+    $("scoreRing").style.setProperty("--p", correct / WORDS.length * 100);
+    var title, desc;
+    if (correct === WORDS.length){ title = "완벽해요! 10개 모두 정답이에요"; }
+    else if (correct >= 7){ title = correct + "개 정답이에요. 거의 다 맞혔어요"; }
+    else if (correct >= 4){ title = correct + "개 정답이에요"; }
+    else { title = correct + "개 정답이에요. 다음 주에 다시 도전해요"; }
+    desc = "풀이 시간 " + fmtTime(elapsedSec) + " · 이번 주 퀴즈는 완료 처리되어 다시 보이지 않아요.";
+    $("resultTitle").textContent = title;
+    $("resultDesc").textContent = desc;
+
+    var list = $("resultList");
+    list.innerHTML = "";
+    WORDS.forEach(function(w){
+      var ok = answers[w.id] === w.answer;
+      var item = document.createElement("div");
+      item.className = "result-item" + (ok ? "" : " wrong");
+      var mark = document.createElement("span");
+      mark.className = "mark";
+      mark.textContent = ok ? "✓" : "✕";
+      var where = document.createElement("span");
+      where.className = "where";
+      where.textContent = dirLabel(w);
+      var ans = document.createElement("span");
+      ans.className = "ans";
+      if (ok){
+        ans.innerHTML = "정답 <b></b>";
+        ans.querySelector("b").textContent = w.answer;
+      } else {
+        ans.innerHTML = "내 답 <b></b> · 정답 <b></b>";
+        var bs = ans.querySelectorAll("b");
+        bs[0].textContent = answers[w.id] || "-";
+        bs[1].textContent = w.answer;
+      }
+      item.appendChild(mark);
+      item.appendChild(where);
+      item.appendChild(ans);
+      list.appendChild(item);
+    });
+
+    /* 피드 카드 완료 상태 — 같은 퀴즈 재노출 금지 */
+    var banner = $("quizBanner");
+    banner.classList.add("done");
+    $("bannerTag").textContent = "이번 주 퀴즈 완료";
+    $("bannerTitle").textContent = correct + "개 정답으로 완료했어요";
+    $("bannerDesc").textContent = "이미 푼 퀴즈는 다시 열리지 않아요. 다음 주 새 퍼즐을 기다려 주세요.";
+    $("bannerCta").textContent = "결과 보기";
+
+    showView("result");
+  }
+
+  /* ---------- notification toggle ---------- */
+  $("notifySwitch").addEventListener("click", function(){
+    notifyOn = !notifyOn;
+    this.setAttribute("aria-checked", String(notifyOn));
+    $("notifyState").textContent = notifyOn ? "퀴즈 알림 ON" : "퀴즈 알림 OFF";
+    $("notifyDesc").textContent = notifyOn
+      ? "퀴즈 알림을 켰어요. 새로운 퀴즈가 올라오면 알려드릴게요."
+      : "매주 새 퍼즐이 등록되면 피드와 알림으로 알려드려요. 이미 푼 퀴즈는 다시 보이지 않아요.";
+  });
+
+  /* ---------- demo reset ---------- */
+  $("demoReset").addEventListener("click", function(){
+    answers = {};
+    answerOrder = [];
+    completed = false;
+    promptedSubmit = false;
+    startedAt = null;
+    elapsedSec = 0;
+    renderGrid(null);
+    clearHighlight();
+    updateProgress();
+    var banner = $("quizBanner");
+    banner.classList.remove("done");
+    $("bannerTag").textContent = "이번 주 퀴즈 도착";
+    $("bannerTitle").textContent = "차량 낱말 퀴즈 퍼즐";
+    $("bannerDesc").textContent = "주유·보험·중고차·주차·정비 단어로 채우는 가로세로 퍼즐, 10문제예요.";
+    $("bannerCta").textContent = "퍼즐 풀기";
+    showView("feed");
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
