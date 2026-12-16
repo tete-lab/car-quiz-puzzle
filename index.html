@@ -6,6 +6,12 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>차량 낱말 퀴즈 퍼즐 컨셉</title>
+<script>
+  /* 설명(설계) 섹션은 ?doc=1 파라미터가 있을 때만 보인다. 기본은 예시 앱 화면만 풀프레임. */
+  if (new URLSearchParams(location.search).get("doc") === "1") {
+    document.documentElement.classList.add("doc-mode");
+  }
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
   :root{
@@ -266,6 +272,28 @@
     table{font-size:.85rem}
     th,td{padding:8px 6px}
   }
+  /* ---------- 기본: 예시 앱 화면만 풀프레임 / ?doc=1 일 때만 설명 표시 ---------- */
+  .intro, .design{display:none}
+  .wrap{max-width:none; padding:0}
+  .phone{max-width:560px; min-height:100dvh; border:0; border-radius:0; box-shadow:none; padding:18px 16px 24px}
+  .phone::before{display:none}
+  .bottom-nav{margin:14px -16px -24px}
+  .sheet{max-width:560px}
+
+  html.doc-mode .intro{display:block}
+  html.doc-mode .design{display:block}
+  html.doc-mode .wrap{max-width:1060px; padding:28px 18px 72px}
+  html.doc-mode .phone{max-width:430px; min-height:0; border:1px solid var(--line);
+    border-radius:38px; box-shadow:var(--shadow); padding:14px 14px 18px}
+  html.doc-mode .phone::before{display:block}
+  html.doc-mode .bottom-nav{margin:14px -14px -18px}
+  html.doc-mode .sheet{max-width:470px}
+  @media (max-width:480px){
+    html.doc-mode .wrap{padding:20px 12px 60px}
+    html.doc-mode .phone{border-radius:30px; padding:12px 12px 16px}
+    html.doc-mode .bottom-nav{margin:14px -12px -16px}
+  }
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
     html{scroll-behavior:auto}
@@ -350,7 +378,7 @@
         </div>
         <span class="progress-num" id="progressNum">0 / 10문제</span>
       </div>
-      <p class="quiz-guide">퍼즐 칸을 누르면 <b>가로·세로 선택</b>이 뜨고, 문제를 골라 <b>보기 3개</b> 중 하나를 누르면 칸이 채워져요.</p>
+      <p class="quiz-guide">퍼즐 칸을 누르면 문제가 열려요. 가로·세로가 겹친 칸은 먼저 방향을 고르고, <b>보기 3개</b> 중 하나를 누르면 칸이 채워져요.</p>
 
       <div class="grid" id="grid" role="group" aria-label="가로세로 낱말 퍼즐 격자"></div>
 
@@ -508,7 +536,7 @@
       <article class="card">
         <h3>화면 규칙</h3>
         <ul>
-          <li>칸을 누르면 “N번 가로 / N번 세로” 선택이 뜨고, 고르면 하단 시트에 문제와 보기 3개가 나옵니다.</li>
+          <li>칸을 누르면 바로 하단 시트에 문제와 보기 3개가 나옵니다. 가로·세로가 겹친 칸에서만 “N번 가로 / N번 세로” 선택 팝업이 먼저 뜹니다.</li>
           <li>보기를 누르면 퍼즐 칸에 글자가 적용되고, 교차하는 가로·세로 칸에도 함께 반영됩니다.</li>
           <li>모두 풀면 “제출하시겠어요?” 팝업(아직이에요 / 다했어요), 제출 후 채점 중 화면을 거쳐 정답 수를 보여줍니다.</li>
           <li>완료 화면에서 “새로운 퀴즈가 올라오면 알려드릴까요?” 퀴즈 알림 ON/OFF를 받습니다.</li>
@@ -524,7 +552,7 @@
       </details>
     </div>
 
-    <p class="foot-note">이 화면은 흐름 검증용 컨셉 프로토타입이라 실제 관리자 DB와 알림 발송은 연결되어 있지 않습니다.</p>
+    <p class="foot-note">이 설명은 주소 뒤에 <code>?doc=1</code>을 붙였을 때만 보입니다. 파라미터가 없으면 예시 앱 화면만 풀프레임으로 보입니다. 실제 관리자 DB와 알림 발송은 연결되어 있지 않습니다.</p>
   </section>
 </main>
 
@@ -699,9 +727,10 @@
     });
   }
 
-  /* ---------- cell click: 가로/세로 선택 팝업 ---------- */
+  /* ---------- cell click: 한 방향뿐이면 바로 문제, 겹칠 때만 가로/세로 선택 팝업 ---------- */
   function onCellClick(wordsHere){
     if (completed) return;
+    if (wordsHere.length === 1){ openClue(wordsHere[0]); return; }
     var box = $("dirBtns");
     box.innerHTML = "";
     wordsHere.forEach(function(w){
@@ -720,7 +749,6 @@
       });
       box.appendChild(btn);
     });
-    if (wordsHere.length === 1) highlight(wordsHere[0]);
     openOverlay("dirBackdrop");
   }
 
