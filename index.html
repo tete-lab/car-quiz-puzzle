@@ -117,11 +117,11 @@
   .quiz-guide{margin:8px 2px 14px; color:var(--ink-2); font-size:.92rem}
   .quiz-guide b{color:var(--ink)}
 
-  .grid{display:grid; grid-template-columns:repeat(8,1fr); gap:3px; padding:6px; background:var(--surface-2);
+  .grid{display:grid; grid-template-columns:repeat(9,1fr); gap:3px; padding:6px; background:var(--surface-2);
     border:1px solid var(--line); border-radius:16px}
   .cell{position:relative; aspect-ratio:1; border:1.5px solid var(--cell-line); border-radius:6px;
     background:var(--cell); color:#16233c; display:grid; place-items:center; padding:0;
-    font-size:clamp(1.05rem,5.6vw,1.5rem); font-weight:800; line-height:1; min-height:0}
+    font-size:clamp(.95rem,4.9vw,1.35rem); font-weight:800; line-height:1; min-height:0}
   .cell.block{background:var(--cell-block); border-color:var(--cell-block)}
   .cell .num{position:absolute; top:2px; left:4px; font-size:.62rem; font-weight:700; color:#5b6a82}
   .cell.hl{background:var(--cell-hl)}
@@ -131,6 +131,20 @@
   .cell .ch.pop{animation:pop .38s ease}
   @keyframes pop{0%{transform:scale(.4); opacity:0} 60%{transform:scale(1.25)} 100%{transform:scale(1); opacity:1}}
   .cell:active{transform:scale(.96)}
+  .cell.conflict{background:var(--red-bg); border-color:var(--red); color:var(--red)}
+  .cell.conflict .ch{font-size:.58em; letter-spacing:-.03em; font-weight:900}
+  .stat-row{display:flex; flex-wrap:wrap; gap:7px; margin:10px 2px 0}
+  .stat-chip{display:inline-flex; align-items:center; gap:6px; background:var(--surface-2); border:1px solid var(--line);
+    border-radius:999px; padding:5px 12px; font-size:.85rem; font-weight:700; color:var(--ink-2)}
+  .stat-chip b{color:var(--ink); font-variant-numeric:tabular-nums}
+  .stat-chip.warn{border-color:var(--red); color:var(--red); background:var(--red-bg)}
+  .stat-chip.warn b{color:var(--red)}
+  .stat-chip[hidden]{display:none}
+  .conflict-note{display:none; margin:12px 2px 0; border:1.5px solid var(--red); background:var(--red-bg); color:var(--red);
+    border-radius:14px; padding:11px 14px; font-size:.9rem; font-weight:700}
+  .conflict-note.on{display:block}
+  .clue-chip.conflict{border-color:var(--red); color:var(--red)}
+  .clue-chip.conflict .st{background:var(--red); border-color:var(--red)}
 
   .clue-list{margin-top:16px}
   .clue-list h3{margin:0 2px 9px; font-size:.95rem}
@@ -185,6 +199,19 @@
   .choice .cur{margin-left:auto; font-size:.78rem; font-weight:800; color:var(--teal)}
   .choice:active{border-color:var(--amber); background:var(--cell-hl); color:#16233c}
   .choice.picked{border-color:var(--teal); background:var(--teal-bg)}
+  .pattern-row{display:flex; align-items:center; gap:10px; margin:0 0 16px; flex-wrap:wrap}
+  .pattern-label{font-size:.85rem; font-weight:700; color:var(--ink-2)}
+  .pattern{display:flex; gap:4px}
+  .pattern i{width:34px; height:38px; border:1.5px solid var(--cell-line); border-radius:7px; background:var(--cell);
+    color:#16233c; display:grid; place-items:center; font-style:normal; font-weight:900; font-size:1.02rem}
+  .pattern i.empty{color:#9aa7ba; background:var(--surface-2)}
+  .pattern i.clash{border-color:var(--red); background:var(--red-bg); color:var(--red); font-size:.72rem}
+  .hint-btn{width:100%; margin-top:12px; border:2px dashed var(--amber); background:transparent; color:var(--amber-ink);
+    border-radius:14px; padding:12px; font-weight:800; font-size:.95rem}
+  .hint-btn:disabled{border-color:var(--line); color:var(--ink-2); cursor:not-allowed}
+  .hint-text{display:none; margin:12px 0 0; background:var(--cell-hl); color:#5a4a22; border-radius:14px;
+    padding:12px 15px; font-size:.93rem; font-weight:600}
+  .hint-text.on{display:block}
 
   .grading{text-align:center; padding:14px 0 6px}
   .spinner{width:64px; height:64px; margin:0 auto 18px; border-radius:50%;
@@ -205,8 +232,10 @@
   .result-hero h2{margin:0 0 6px; font-size:1.4rem; letter-spacing:-.02em}
   .result-hero p{margin:0; color:var(--ink-2); font-size:.95rem}
   .result-list{margin:18px 0 4px; display:grid; gap:8px}
-  .result-item{display:flex; align-items:center; gap:11px; border:1px solid var(--line);
+  .result-item{border:1px solid var(--line);
     background:var(--surface-2); border-radius:14px; padding:11px 14px; font-size:.94rem}
+  .result-top{display:flex; align-items:center; gap:11px}
+  .result-why{margin:8px 0 2px 37px; color:var(--ink-2); font-size:.88rem; line-height:1.5}
   .result-item .mark{width:26px; height:26px; flex:none; border-radius:50%; display:grid; place-items:center;
     font-weight:900; font-size:.85rem; color:#fff; background:var(--teal)}
   .result-item.wrong .mark{background:var(--red)}
@@ -308,7 +337,7 @@
     <h1>피드에서 눌러, <span class="hl">퍼즐로 머무는</span><br />차량 낱말 퀴즈</h1>
     <p>매주 한 번 바뀌는 가로세로 낱말 퍼즐입니다. 아래 피드 카드부터 눌러서 제출·채점·알림 설정까지 그대로 플레이해 보세요.</p>
     <div class="chips">
-      <span>매주 1회 교체</span><span>가로·세로 10문제</span><span>보기 3개 중 선택</span><span>모바일 최적화 · 웹 확장 가능</span>
+      <span>매주 1회 교체</span><span>가로·세로 14문제</span><span>헷갈리는 보기 3개</span><span>힌트 3회 · 교차 충돌 표시</span>
     </div>
   </header>
 
@@ -330,7 +359,7 @@
       <button class="quiz-banner" id="quizBanner" type="button">
         <span class="tag" id="bannerTag">이번 주 퀴즈 도착</span>
         <h2 id="bannerTitle">차량 낱말 퀴즈 퍼즐</h2>
-        <p id="bannerDesc">주유·보험·중고차·주차·정비 단어로 채우는 가로세로 퍼즐, 10문제예요.</p>
+        <p id="bannerDesc">보험 만기·리스 잔존율·주정차 단속처럼 실제 고민이 되는 용어 14개예요. 보기가 서로 헷갈리니 찍기는 어려워요.</p>
         <span class="banner-row">
           <span class="banner-cta"><span id="bannerCta">퍼즐 풀기</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -373,14 +402,20 @@
       </div>
 
       <div class="progress-row">
-        <div class="progress-track" role="progressbar" aria-label="풀이 진행률" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar">
+        <div class="progress-track" role="progressbar" aria-label="풀이 진행률" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0" id="progressBar">
           <div class="progress-fill" id="progressFill"></div>
         </div>
-        <span class="progress-num" id="progressNum">0 / 10문제</span>
+        <span class="progress-num" id="progressNum">0 / 14문제</span>
       </div>
-      <p class="quiz-guide">퍼즐 칸을 누르면 문제가 열려요. 가로·세로가 겹친 칸은 먼저 방향을 고르고, <b>보기 3개</b> 중 하나를 누르면 칸이 채워져요.</p>
+      <div class="stat-row">
+        <span class="stat-chip">시간 <b id="timerText">00:00</b></span>
+        <span class="stat-chip">힌트 남은 횟수 <b id="hintLeftText">3회</b></span>
+        <span class="stat-chip warn" id="conflictChip" hidden>교차 충돌 <b id="conflictNum">0곳</b></span>
+      </div>
+      <p class="quiz-guide">보기는 <b>같은 글자 수의 비슷한 용어</b>라 대충 찍으면 교차 칸이 어긋나요. 칸을 눌러 문제를 열고, 겹친 칸은 방향부터 고르세요. 힌트는 전체 <b>3회</b>까지 쓸 수 있어요.</p>
 
       <div class="grid" id="grid" role="group" aria-label="가로세로 낱말 퍼즐 격자"></div>
+      <p class="conflict-note" id="conflictNote" role="status"></p>
 
       <div class="clue-list">
         <h3>문제 목록</h3>
@@ -388,7 +423,7 @@
       </div>
 
       <button class="submit-btn" id="submitBtn" type="button" disabled>제출하기</button>
-      <p class="submit-hint" id="submitHint">10문제를 모두 풀면 제출할 수 있어요.</p>
+      <p class="submit-hint" id="submitHint">14문제를 모두 풀면 제출할 수 있어요.</p>
     </div>
 
     <!-- result view -->
@@ -397,7 +432,7 @@
         <div class="score-ring" id="scoreRing" style="--p:0">
           <div class="inner">
             <span class="big" id="scoreBig">0개</span>
-            <span class="small">10문제 중 정답</span>
+            <span class="small" id="scoreSmall">14문제 중 정답</span>
           </div>
         </div>
         <h2 id="resultTitle">채점 결과예요</h2>
@@ -437,7 +472,13 @@
       <span class="clue-tag" id="clueTag">1번 가로</span>
       <p class="clue-text" id="clueText"></p>
       <p class="clue-len" id="clueLen"></p>
+      <div class="pattern-row">
+        <span class="pattern-label">교차 칸 글자</span>
+        <span class="pattern" id="cluePattern" aria-label="교차하는 문제에서 이미 들어간 글자"></span>
+      </div>
       <div class="choices" id="choices"></div>
+      <button class="hint-btn" id="hintBtn" type="button">힌트 보기</button>
+      <p class="hint-text" id="hintText"></p>
       <button class="ghost-btn" type="button" data-close="clueBackdrop">닫기</button>
     </div>
   </div>
@@ -445,7 +486,7 @@
   <div class="backdrop center" id="submitBackdrop" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
     <div class="modal">
       <h3 id="submitTitle">제출하시겠어요?</h3>
-      <p>10문제를 모두 풀었어요. 제출하면 바로 채점해 드려요.</p>
+      <p>14문제를 모두 풀었어요. 제출하면 정답률과 오답 해설을 보여드려요.</p>
       <div class="modal-btns">
         <button class="btn" id="submitLater" type="button">아직이에요</button>
         <button class="btn primary" id="submitNow" type="button">다했어요</button>
@@ -466,7 +507,7 @@
   <!-- ================= design ================= -->
   <section class="design">
     <h2>운영 설계</h2>
-    <p>퀴즈와 퍼즐은 관리자 DB에 매주 등록해 교체하고, 한 번 푼 퀴즈는 같은 사용자에게 다시 노출하지 않는 구조입니다. 피드의 웹 링크로 열고, 같은 화면을 추후 웹 서비스로도 쓸 수 있습니다.</p>
+    <p>퀴즈와 퍼즐은 관리자 DB에 매주 등록해 교체하고, 한 번 푼 퀴즈는 같은 사용자에게 다시 노출하지 않는 구조입니다. 보기는 같은 글자 수의 비슷한 용어로 구성해 찍기를 막고, 틀린 보기를 넣으면 교차 칸이 어긋나는 걸 플레이어가 스스로 알아채게 합니다.</p>
 
     <div class="flow">
       <div class="flow-step"><span class="n">1</span><h3>관리자 등록</h3><p>격자 배치, 가로·세로 문제, 보기 3개와 정답을 관리자 화면에서 등록하고 미리보기로 검수합니다.</p></div>
@@ -484,8 +525,8 @@
           <thead><tr><th>테이블</th><th>담는 내용</th></tr></thead>
           <tbody>
             <tr><td><code>quiz_week</code></td><td>회차, 제목, 격자 크기, 발행·종료 시각, 상태(예약/발행/종료)</td></tr>
-            <tr><td><code>puzzle_word</code></td><td>번호, 가로/세로, 시작 칸 좌표, 정답 단어, 문제 문장</td></tr>
-            <tr><td><code>puzzle_choice</code></td><td>문제별 보기 3개와 정답 여부, 노출 순서</td></tr>
+            <tr><td><code>puzzle_word</code></td><td>번호, 가로/세로, 시작 칸 좌표, 정답 단어, 상황형 문제 문장, 힌트, 제출 후 해설</td></tr>
+            <tr><td><code>puzzle_choice</code></td><td>문제별 보기 3개와 정답 여부, 노출 순서 (보기는 정답과 같은 글자 수의 유사 용어)</td></tr>
             <tr><td><code>user_attempt</code></td><td>사용자, 회차, 선택한 보기, 정답 수, 시작·제출 시각, 알림 동의</td></tr>
           </tbody>
         </table>
@@ -515,9 +556,11 @@
           <thead><tr><th>지표</th><th>정의</th><th>보는 이유</th></tr></thead>
           <tbody>
             <tr><td><b>피드 진입률</b></td><td>퀴즈 카드 노출 대비 클릭 비율</td><td>배너 문구·위치가 체류로 이어지는지 확인</td></tr>
-            <tr><td><b>완료율</b></td><td>퀴즈 진입 대비 제출 완료 비율</td><td>난이도와 문제 수(10문제)가 적정한지 판단</td></tr>
+            <tr><td><b>완료율</b></td><td>퀴즈 진입 대비 제출 완료 비율</td><td>난이도와 문제 수(14문제)가 적정한지 판단</td></tr>
             <tr><td><b>평균 체류시간</b></td><td>진입부터 제출까지 걸린 시간의 중앙값</td><td>퍼즐이 실제로 머무르게 하는지 측정</td></tr>
             <tr><td><b>문제별 정답률</b></td><td>가로·세로 문제별 정답 선택 비율</td><td>너무 쉽거나 어려운 문제를 다음 회차에서 조정</td></tr>
+            <tr><td><b>힌트 사용률</b></td><td>문제별 힌트 사용 비율과 전체 사용 횟수</td><td>힌트 없이 풀리는 문제와 힌트에 의존하는 문제를 구분</td></tr>
+            <tr><td><b>교차 충돌 발생률</b></td><td>풀이 중 교차 칸이 어긋난 적이 있는 비율</td><td>오답 보기가 실제로 고민을 만드는지, 충돌을 보고 고치는지 확인</td></tr>
             <tr><td><b>알림 ON 전환율</b></td><td>완료자 중 퀴즈 알림을 켠 비율</td><td>다음 주 재방문을 만들 수 있는 모수 확보</td></tr>
             <tr><td><b>다음 주 재참여율</b></td><td>이번 주 완료자가 다음 회차에도 참여한 비율</td><td>주간 교체가 습관으로 이어지는지 확인</td></tr>
           </tbody>
@@ -534,12 +577,23 @@
       </article>
 
       <article class="card">
+        <h3>난이도 설계 — 찍기 방지</h3>
+        <ul>
+          <li>보기는 정답과 <b>같은 글자 수</b>의 비슷한 차량 용어로만 구성합니다. 예: 잔존율 / 감가율, 리스승계 / 계약승계 / 리스해지.</li>
+          <li>문제는 단어 뜻을 직접 설명하지 않고 보험 만기, 주정차 단속, 연비 계산, 정비 주기 같은 <b>상황·수치·제도 힌트</b>로 냅니다.</li>
+          <li>격자는 14문제가 촘촘히 교차해, 틀린 보기를 넣으면 교차 칸 글자가 어긋나 붉게 표시됩니다. 어느 쪽이 틀렸는지는 알려주지 않습니다.</li>
+          <li>힌트는 전체 3회까지만 쓸 수 있고, 오답 해설은 제출 후에만 공개합니다. 풀이 시간과 정답률을 함께 보여줍니다.</li>
+        </ul>
+      </article>
+
+      <article class="card">
         <h3>화면 규칙</h3>
         <ul>
           <li>칸을 누르면 바로 하단 시트에 문제와 보기 3개가 나옵니다. 가로·세로가 겹친 칸에서만 “N번 가로 / N번 세로” 선택 팝업이 먼저 뜹니다.</li>
-          <li>보기를 누르면 퍼즐 칸에 글자가 적용되고, 교차하는 가로·세로 칸에도 함께 반영됩니다.</li>
+          <li>보기를 누르면 퍼즐 칸에 글자가 적용됩니다. 교차하는 문제와 글자가 다르면 그 칸이 붉게 어긋나 표시되고, 문제 목록에도 충돌 표시가 붙습니다.</li>
+          <li>문제 시트에는 교차 칸에 이미 들어간 글자 패턴이 보여, 보기가 패턴과 맞는지 스스로 대조할 수 있습니다.</li>
           <li>모두 풀면 “제출하시겠어요?” 팝업(아직이에요 / 다했어요), 제출 후 채점 중 화면을 거쳐 정답 수를 보여줍니다.</li>
-          <li>완료 화면에서 “새로운 퀴즈가 올라오면 알려드릴까요?” 퀴즈 알림 ON/OFF를 받습니다.</li>
+          <li>완료 화면에서 정답률·풀이 시간·힌트 사용 횟수와 문제별 해설을 보여주고, “새로운 퀴즈가 올라오면 알려드릴까요?” 퀴즈 알림 ON/OFF를 받습니다.</li>
         </ul>
       </article>
 
@@ -561,38 +615,80 @@
   "use strict";
 
   /* 이번 주 퍼즐 데이터 — 실제 서비스에서는 관리자 DB(quiz_week / puzzle_word / puzzle_choice)에서 내려받는다 */
-  var ROWS = 8, COLS = 8;
+  var ROWS = 8, COLS = 9;
+  /* 보기는 전부 정답과 같은 글자 수의 유사 용어 — 찍으면 교차 칸이 어긋난다.
+     문제는 뜻 설명이 아니라 상황·수치·제도 힌트형, 해설(why)은 제출 후에만 공개 */
   var WORDS = [
-    { id:"w1",  num:1, dir:"down",   row:0, col:3, answer:"중고차",
-      clue:"새 차가 아닌, 이미 누군가 타던 차를 사고팔 때 부르는 말이에요.",
-      choices:["렌터카","중고차","전기차"] },
-    { id:"w2a", num:2, dir:"across", row:2, col:2, answer:"주차장",
-      clue:"차를 세워 두는 공간이에요. 아파트 지하에도 있어요.",
-      choices:["세차장","충전소","주차장"] },
-    { id:"w2d", num:2, dir:"down",   row:2, col:2, answer:"주유소",
-      clue:"휘발유와 경유를 넣으러 들르는 곳이에요.",
-      choices:["주유소","정비소","충전소"] },
-    { id:"w3",  num:3, dir:"down",   row:3, col:5, answer:"리스료",
-      clue:"리스로 차를 이용할 때 매달 내는 돈이에요.",
-      choices:["보험료","할부금","리스료"] },
-    { id:"w4",  num:4, dir:"across", row:4, col:0, answer:"정비소",
-      clue:"엔진오일 교환이나 차량 점검을 맡기는 곳이에요.",
-      choices:["주유소","정비소","세차장"] },
-    { id:"w5",  num:5, dir:"down",   row:4, col:1, answer:"비상등",
-      clue:"급할 때 양쪽 방향지시등을 동시에 깜빡이게 하는 버튼이에요.",
-      choices:["신호등","전조등","비상등"] },
-    { id:"w6",  num:6, dir:"across", row:4, col:5, answer:"스쿨존",
-      clue:"초등학교 주변 어린이 보호구역을 줄여 부르는 말이에요.",
-      choices:["스쿨존","교차로","주차장"] },
-    { id:"w7a", num:7, dir:"across", row:5, col:3, answer:"보험료",
-      clue:"자동차보험에 가입하고 내는 돈이에요.",
-      choices:["과태료","보험료","리스료"] },
-    { id:"w7d", num:7, dir:"down",   row:5, col:3, answer:"보증서",
-      clue:"차량의 품질을 일정 기간 보장한다는 증서예요.",
-      choices:["계약서","등록증","보증서"] },
-    { id:"w8",  num:8, dir:"across", row:6, col:1, answer:"등록증",
-      clue:"차량 번호와 소유자 정보가 적힌 자동차 등록 서류예요.",
-      choices:["등록증","보증서","면허증"] }
+    { id:"w1d", num:1, dir:"down", row:0, col:2, answer:"무보험차",
+      clue:"보험 만기가 지난 줄 모르고 운행하면, 사고 때 보상은커녕 과태료와 형사책임까지 겹칠 수 있어요. 의무보험에 들지 않은 상태의 차를 부르는 말은?",
+      choices:["침수차량","무보험차","사고차량"],
+      hint:"차의 상태가 아니라 보험 가입 상태가 문제예요.",
+      why:"의무보험(책임보험)에 가입하지 않은 차예요. 미가입 기간에 따라 과태료가 붙고, 사고를 내면 보상 없이 본인이 전부 부담해야 해요. 침수차량·사고차량은 차 상태에 대한 말이에요." },
+    { id:"w2a", num:2, dir:"across", row:0, col:5, answer:"자기신체",
+      clue:"내 과실 사고로 내가 다쳤는데 상대 보험에서는 치료비를 받을 수 없어요. 자동차보험에서 운전자 본인의 상해를 보상하는 담보는?",
+      choices:["대인배상","대물배상","자기신체"],
+      hint:"상대방이 아니라 내 몸의 상해를 보는 담보예요.",
+      why:"자기신체사고 담보예요. 대인·대물배상은 상대방에게 입힌 손해를 보상하는 담보라, 내 치료비는 자기신체 쪽에서 봐야 해요." },
+    { id:"w2d", num:2, dir:"down", row:0, col:5, answer:"자기부담금",
+      clue:"수리비가 80만원 나왔는데 보험 처리를 하면 일정 금액은 내가 먼저 내야 해요. 자차 수리 때 차주가 부담하는 이 금액은?",
+      choices:["손해배상금","자기부담금","보상한도액"],
+      hint:"보험사가 내는 돈이 아니라, 내 지갑에서 먼저 나가는 몫이에요.",
+      why:"자기부담금이에요. 수리비가 자기부담금과 비슷하면 보험료 할증까지 고려해 자비수리가 나은지 따져봐야 해요. 보상한도액은 보험사가 낼 수 있는 최대 금액이에요." },
+    { id:"w3d", num:3, dir:"down", row:1, col:0, answer:"교체주기",
+      clue:"엔진오일·타이어·배터리처럼 닳는 부품은 고장 난 뒤가 아니라 미리 갈아야 해요. 부품마다 정해진 교환 간격을 부르는 말은?",
+      choices:["교체비용","교체이력","교체주기"],
+      hint:"돈이나 기록이 아니라 ‘얼마 만에’ 바꾸는 간격이에요.",
+      why:"교체주기예요. 주행거리와 기간 중 먼저 닿는 쪽을 기준으로 삼는 경우가 많아요. 중고차를 볼 때는 교체이력으로 주기를 지켰는지 확인해요." },
+    { id:"w4a", num:4, dir:"across", row:1, col:2, answer:"보험만기",
+      clue:"갱신 안내 문자를 받고도 미루다 하루만 지나도 무보험 운행이 될 수 있어요. 보험 계약이 끝나는 시점을 가리키는 말은?",
+      choices:["보험갱신","해지환급","보험만기"],
+      hint:"새로 드는 행위가 아니라 계약이 끝나는 시점이에요.",
+      why:"보험만기예요. 만기 전에 갱신하지 않으면 그 순간부터 무보험 상태가 돼요. 해지환급은 계약을 중간에 끊을 때 돌려받는 돈이에요." },
+    { id:"w5a", num:5, dir:"across", row:2, col:5, answer:"부분수리",
+      clue:"사고로 범퍼와 펜더만 망가져 차 전체를 없앨 정도는 아니에요. 손상된 부위만 고치는 수리 방식은?",
+      choices:["전손처리","부분수리","판금도색"],
+      hint:"차 전체를 없애는 처리가 아니라 망가진 곳만 고쳐요.",
+      why:"부분수리예요. 수리비가 차량가액을 넘으면 전손처리로 넘어갈 수 있어요. 판금도색은 부분수리 안에서 하는 작업 방식이에요." },
+    { id:"w6d", num:6, dir:"down", row:2, col:8, answer:"리스승계",
+      clue:"리스 기간이 1년 남았는데 차를 바꿔야 해서, 남은 계약을 다른 사람에게 넘기려 해요. 보증금과 월 리스료를 이어받는 이 절차는?",
+      choices:["계약승계","리스해지","리스승계"],
+      hint:"계약을 끝내는 게 아니라 다른 사람이 이어받아요.",
+      why:"리스승계예요. 넘겨받는 사람의 심사 승인이 필요하고 승계수수료가 들 수 있어요. 반납·해지는 계약을 종료하는 쪽이에요." },
+    { id:"w7a", num:7, dir:"across", row:3, col:0, answer:"주정차",
+      clue:"소화전 앞 5m 안이나 어린이보호구역에 차를 세워 두면 단속 대상이 돼요. ‘주차’와 ‘정차’를 함께 묶어 부르는 단속 용어는?",
+      choices:["주차장","견인차","주정차"],
+      hint:"장소가 아니라 차를 세우는 행위를 묶은 말이에요.",
+      why:"주정차예요. 주차장은 장소, 견인차는 차를 끌고 가는 차량이에요. 어린이보호구역 주정차 위반은 일반 구역보다 과태료가 훨씬 무거워요." },
+    { id:"w8a", num:8, dir:"across", row:4, col:3, answer:"할부금리",
+      clue:"차값 3,000만원을 60개월로 나눠 내면 원금 말고도 매달 붙는 비용이 있어요. 할부 계약에서 이자 부담을 정하는 비율은?",
+      choices:["할부원금","연체금리","할부금리"],
+      hint:"원금이 아니라 빌린 돈에 붙는 비율이에요.",
+      why:"할부금리예요. 60개월이면 금리 1%p 차이로 총 이자가 수십만원 달라져요. 연체금리는 늦게 냈을 때 붙는 벌칙성 금리예요." },
+    { id:"w8d", num:8, dir:"down", row:4, col:3, answer:"할증요율",
+      clue:"사고를 내고 보험 처리를 했더니 다음 갱신 때 보험료가 올랐어요. 사고 이력 때문에 보험료에 더해지는 비율을 정하는 기준은?",
+      choices:["할인요율","보험료율","할증요율"],
+      hint:"싸지는 쪽이 아니라 비싸지는 쪽 비율이에요.",
+      why:"할증요율이에요. 할인·할증 등급에 따라 적용돼서, 작은 사고는 자비수리와 비교해 봐야 해요. 보험료율은 보험료 산정 전반의 요율이에요." },
+    { id:"w9d", num:9, dir:"down", row:4, col:6, answer:"리스료",
+      clue:"리스 계약에서 매달 빠져나가는 돈에는 감가분과 금융비용이 섞여 있어요. 보증금과 별도로 매달 내는 이 금액은?",
+      choices:["렌트료","리스료","할부금"],
+      hint:"한 번에 맡기는 보증금이 아니라 매달 내는 돈이에요.",
+      why:"리스료예요. 잔존가치를 높게 잡으면 월 리스료는 낮아지지만 만기 인수금액은 커져요. 할부금은 내 소유가 되는 차의 분할 상환금이에요." },
+    { id:"w10a", num:10, dir:"across", row:5, col:1, answer:"면허증",
+      clue:"경찰 단속에서 제시를 요구받을 수 있고, 갱신 기간을 놓치면 과태료가 붙어요. 운전 자격을 증명하는 카드는?",
+      choices:["등록증","보증서","면허증"],
+      hint:"차의 서류가 아니라 운전하는 사람의 자격 서류예요.",
+      why:"면허증이에요. 등록증은 차량 소유를 증명하는 서류라 서로 바꿔 쓸 수 없어요. 면허 갱신 기간을 놓치면 과태료와 면허 취소까지 이어질 수 있어요." },
+    { id:"w11a", num:11, dir:"across", row:6, col:5, answer:"연료비",
+      clue:"연비가 10km/L인 차로 한 달 1,500km를 타면 휘발유 150L가 필요해요. 기름값으로 나가는 이 비용을 부르는 말은?",
+      choices:["주차비","통행료","연료비"],
+      hint:"주차장이나 고속도로에서 내는 돈이 아니라 기름값이에요.",
+      why:"연료비예요. 1,500km ÷ 10km/L = 150L라서 리터당 가격이 오르면 한 달 비용이 그대로 늘어요. 통행료·주차비는 주행과 별개로 나가는 비용이에요." },
+    { id:"w12a", num:12, dir:"across", row:7, col:1, answer:"잔존율",
+      clue:"리스 만기에 차를 반납할지 인수할지 정할 때, 처음 차값 대비 만기 시점 예상 가치가 몇 %인지가 월 리스료를 좌우해요. 이 비율은?",
+      choices:["감가율","잔존율","보증율"],
+      hint:"줄어든 비율이 아니라 남은 가치의 비율이에요.",
+      why:"잔존율이에요. 잔존가치를 차값으로 나눈 비율이라, 높을수록 월 리스료는 낮아지고 만기 인수금액은 커져요. 감가율은 반대로 가치가 줄어든 비율이에요." }
   ];
 
   function dirLabel(w){ return w.num + "번 " + (w.dir === "across" ? "가로" : "세로"); }
@@ -610,6 +706,9 @@
   var promptedSubmit = false;
   var startedAt = null;
   var elapsedSec = 0;
+  var hintsLeft = 3;
+  var hintRevealed = {};   /* wordId -> true (힌트 사용한 문제) */
+  var conflictCount = 0;
   var notifyOn = false;
   var currentWord = null;
 
@@ -694,6 +793,20 @@
     if (!startedAt) startedAt = Date.now();
     showView("quiz");
   });
+
+  /* 풀이 시간 — 퀴즈 화면을 보고 있을 때만 흐른다 */
+  function fmtClock(sec){
+    var m = Math.floor(sec / 60), s2 = sec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s2 < 10 ? "0" : "") + s2;
+  }
+  setInterval(function(){
+    if (!startedAt || completed) return;
+    if (!$("view-quiz").classList.contains("on")) return;
+    if (document.querySelector(".backdrop.on") &&
+        document.querySelector(".backdrop.on").id === "gradingBackdrop") return;
+    elapsedSec++;
+    $("timerText").textContent = fmtClock(elapsedSec);
+  }, 1000);
   $("backToFeed").addEventListener("click", function(){ showView("feed"); });
   $("resultToFeed").addEventListener("click", function(){ showView("feed"); });
 
@@ -759,7 +872,9 @@
     highlight(w);
     $("clueTag").textContent = dirLabel(w);
     $("clueText").textContent = w.clue;
-    $("clueLen").textContent = w.answer.length + "글자 단어예요. 보기 중 하나를 고르면 퍼즐 칸에 적용돼요.";
+    $("clueLen").textContent = w.answer.length + "글자 단어예요. 보기는 전부 비슷한 용어라, 교차 칸 글자와 맞는지 대조해 보세요.";
+    renderPattern(w);
+    renderHint(w);
     var box = $("choices");
     box.innerHTML = "";
     w.choices.forEach(function(choice, idx){
@@ -786,6 +901,61 @@
     openOverlay("clueBackdrop");
   }
 
+  /* 교차하는 다른 문제에서 이미 들어간 글자 패턴 */
+  function crossingLetters(w){
+    return wordCells(w).map(function(cell){
+      var letters = [];
+      WORDS.forEach(function(other){
+        if (other.id === w.id || !answers[other.id]) return;
+        wordCells(other).forEach(function(oc, i){
+          if (oc.r === cell.r && oc.c === cell.c){
+            var ch = answers[other.id].charAt(i);
+            if (letters.indexOf(ch) === -1) letters.push(ch);
+          }
+        });
+      });
+      return letters;
+    });
+  }
+  function renderPattern(w){
+    var box = $("cluePattern");
+    box.innerHTML = "";
+    crossingLetters(w).forEach(function(letters){
+      var i = document.createElement("i");
+      if (!letters.length){ i.className = "empty"; i.textContent = "·"; }
+      else {
+        i.textContent = letters.join("/");
+        if (letters.length > 1) i.className = "clash";
+      }
+      box.appendChild(i);
+    });
+  }
+
+  /* 힌트 — 전체 3회, 문제당 1회만 차감 */
+  function renderHint(w){
+    var btn = $("hintBtn"), text = $("hintText");
+    $("hintLeftText").textContent = hintsLeft + "회";
+    if (hintRevealed[w.id]){
+      text.textContent = "힌트: " + w.hint;
+      text.classList.add("on");
+      btn.disabled = true;
+      btn.textContent = "힌트 사용함 · 남은 " + hintsLeft + "회";
+    } else {
+      text.textContent = "";
+      text.classList.remove("on");
+      btn.disabled = hintsLeft <= 0;
+      btn.textContent = hintsLeft > 0
+        ? "힌트 보기 · 남은 " + hintsLeft + "회"
+        : "힌트를 모두 사용했어요";
+    }
+  }
+  $("hintBtn").addEventListener("click", function(){
+    if (!currentWord || hintRevealed[currentWord.id] || hintsLeft <= 0) return;
+    hintsLeft--;
+    hintRevealed[currentWord.id] = true;
+    renderHint(currentWord);
+  });
+
   /* ---------- apply choice to grid ---------- */
   function applyChoice(w, choice){
     answers[w.id] = choice;
@@ -803,32 +973,61 @@
   }
 
   function renderGrid(justWord){
-    /* 모든 칸 초기화 후 답안 순서대로 다시 채움 — 교차 칸은 마지막 선택이 위에 온다 */
-    Object.keys(cellMap).forEach(function(k){
-      cellMap[k].chEl.textContent = "";
-      cellMap[k].el.classList.remove("filled");
-    });
+    /* 칸마다 들어간 글자를 모아, 교차 칸에서 글자가 어긋나면 충돌로 표시한다.
+       어느 답이 틀렸는지는 알려주지 않고 어긋난 칸만 붉게 보여준다. */
+    var cellLetters = {};   /* "r,c" -> [{id, ch}] */
     answerOrder.forEach(function(id){
       var w = WORDS.filter(function(x){ return x.id === id; })[0];
       var choice = answers[id];
       wordCells(w).forEach(function(cell, i){
-        var info = cellMap[cell.r + "," + cell.c];
-        if (!info) return;
-        info.chEl.textContent = choice.charAt(i);
-        info.el.classList.add("filled");
-        if (justWord && w.id === justWord.id){
-          info.chEl.classList.remove("pop");
-          void info.chEl.offsetWidth;
-          info.chEl.classList.add("pop");
-        }
+        var key = cell.r + "," + cell.c;
+        if (!cellLetters[key]) cellLetters[key] = [];
+        cellLetters[key].push({ id: id, ch: choice.charAt(i) });
       });
     });
+
+    conflictCount = 0;
+    var conflictWords = {};
+    Object.keys(cellMap).forEach(function(k){
+      var info = cellMap[k];
+      var entries = cellLetters[k] || [];
+      var distinct = [];
+      entries.forEach(function(e){ if (distinct.indexOf(e.ch) === -1) distinct.push(e.ch); });
+      info.el.classList.remove("filled", "conflict");
+      if (!distinct.length){ info.chEl.textContent = ""; return; }
+      info.el.classList.add("filled");
+      info.chEl.textContent = distinct.join("/");
+      if (distinct.length > 1){
+        conflictCount++;
+        info.el.classList.add("conflict");
+        entries.forEach(function(e){ conflictWords[e.id] = true; });
+      }
+      if (justWord && entries.some(function(e){ return e.id === justWord.id; })){
+        info.chEl.classList.remove("pop");
+        void info.chEl.offsetWidth;
+        info.chEl.classList.add("pop");
+      }
+    });
+
+    var note = $("conflictNote"), chip = $("conflictChip");
+    if (conflictCount > 0){
+      note.textContent = "교차 칸 " + conflictCount + "곳에서 글자가 어긋나요. 어느 답이 틀렸는지는 알려주지 않으니, 붉은 칸을 지나는 문제를 다시 살펴보세요.";
+      note.classList.add("on");
+      chip.hidden = false;
+      $("conflictNum").textContent = conflictCount + "곳";
+    } else {
+      note.textContent = "";
+      note.classList.remove("on");
+      chip.hidden = true;
+    }
+
     if (justWord) highlight(justWord);
     WORDS.forEach(function(w){
-      var chip = chipMap[w.id];
+      var c = chipMap[w.id];
       var done = !!answers[w.id];
-      chip.classList.toggle("done", done);
-      chip.querySelector(".st").textContent = done ? "✓" : "";
+      c.classList.toggle("done", done && !conflictWords[w.id]);
+      c.classList.toggle("conflict", !!conflictWords[w.id]);
+      c.querySelector(".st").textContent = conflictWords[w.id] ? "!" : (done ? "✓" : "");
     });
   }
 
@@ -854,7 +1053,7 @@
 
   function grade(){
     openOverlay("gradingBackdrop");
-    if (startedAt) elapsedSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+    elapsedSec = Math.max(1, elapsedSec);
     setTimeout(function(){
       $("gradingBackdrop").classList.remove("on");
       completed = true;
@@ -869,14 +1068,18 @@
 
   function showResult(){
     var correct = WORDS.filter(function(w){ return answers[w.id] === w.answer; }).length;
+    var accuracy = Math.round(correct / WORDS.length * 100);
+    var hintsUsed = Object.keys(hintRevealed).length;
     $("scoreBig").textContent = correct + "개";
+    $("scoreSmall").textContent = WORDS.length + "문제 중 정답 · 정답률 " + accuracy + "%";
     $("scoreRing").style.setProperty("--p", correct / WORDS.length * 100);
     var title, desc;
-    if (correct === WORDS.length){ title = "완벽해요! 10개 모두 정답이에요"; }
-    else if (correct >= 7){ title = correct + "개 정답이에요. 거의 다 맞혔어요"; }
-    else if (correct >= 4){ title = correct + "개 정답이에요"; }
+    if (correct === WORDS.length){ title = "완벽해요! " + WORDS.length + "개 모두 정답이에요"; }
+    else if (correct >= 10){ title = correct + "개 정답이에요. 거의 다 맞혔어요"; }
+    else if (correct >= 6){ title = correct + "개 정답이에요"; }
     else { title = correct + "개 정답이에요. 다음 주에 다시 도전해요"; }
-    desc = "풀이 시간 " + fmtTime(elapsedSec) + " · 이번 주 퀴즈는 완료 처리되어 다시 보이지 않아요.";
+    desc = "정답률 " + accuracy + "% · 풀이 시간 " + fmtTime(elapsedSec) +
+      " · 힌트 " + hintsUsed + "회 사용 · 이번 주 퀴즈는 완료 처리되어 다시 보이지 않아요.";
     $("resultTitle").textContent = title;
     $("resultDesc").textContent = desc;
 
@@ -903,9 +1106,16 @@
         bs[0].textContent = answers[w.id] || "-";
         bs[1].textContent = w.answer;
       }
-      item.appendChild(mark);
-      item.appendChild(where);
-      item.appendChild(ans);
+      var top = document.createElement("div");
+      top.className = "result-top";
+      top.appendChild(mark);
+      top.appendChild(where);
+      top.appendChild(ans);
+      item.appendChild(top);
+      var why = document.createElement("p");
+      why.className = "result-why";
+      why.textContent = (ok ? "해설: " : "오답 해설: ") + w.why;
+      item.appendChild(why);
       list.appendChild(item);
     });
 
@@ -938,6 +1148,10 @@
     promptedSubmit = false;
     startedAt = null;
     elapsedSec = 0;
+    hintsLeft = 3;
+    hintRevealed = {};
+    $("timerText").textContent = "00:00";
+    $("hintLeftText").textContent = "3회";
     renderGrid(null);
     clearHighlight();
     updateProgress();
@@ -945,7 +1159,7 @@
     banner.classList.remove("done");
     $("bannerTag").textContent = "이번 주 퀴즈 도착";
     $("bannerTitle").textContent = "차량 낱말 퀴즈 퍼즐";
-    $("bannerDesc").textContent = "주유·보험·중고차·주차·정비 단어로 채우는 가로세로 퍼즐, 10문제예요.";
+    $("bannerDesc").textContent = "보험 만기·리스 잔존율·주정차 단속처럼 실제 고민이 되는 용어 14개예요. 보기가 서로 헷갈리니 찍기는 어려워요.";
     $("bannerCta").textContent = "퍼즐 풀기";
     showView("feed");
   });
